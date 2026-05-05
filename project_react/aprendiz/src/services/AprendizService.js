@@ -6,4 +6,8 @@ export class AprendizService{
     getAll(){
         return axios.get(this.baseUrl + "/mostrar").then(res=>res.data);
     }
+    //Logica para el botón
+    save(aprendiz){
+        return axios.post(this.baseUrl + "/nuevo", aprendiz).then(res=>res.data);
+    }
 }
