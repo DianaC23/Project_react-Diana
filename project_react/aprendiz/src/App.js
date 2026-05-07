@@ -38,11 +38,11 @@ export default class App extends Component {
     this.state={
       visible: false,
       aprendiz:{
-      iduser: null,
-      nomuser: null,
-      apellido: null,
-      email: null,
-    },
+      iduser: "",
+      nomuser: "",
+      apellido: "",
+      email: "",
+      },
     aprendices:[]};//Guardar los datos
     //MENU BAR: lista que va a servir para crear el menú.
     this.items=[
@@ -93,11 +93,11 @@ export default class App extends Component {
       this.setState(
         {
           visible:true,
-            aprendiz:{
-            iduser: null,
-            nomuser: null,
-            apellido: null,
-            email: null,
+          aprendiz:{
+            iduser: "",
+            nomuser: "",
+            apellido: "",
+            email: "",
           },
         }
       )
@@ -110,19 +110,40 @@ export default class App extends Component {
 
   //save metodo para guardar
   save(){
-    this.aprendizService.save(this.state.aprendiz).then(data=>{ 
+    //Para convertir el ID a número y no permita ingreso de string o cadena inicio
+    const aprendizAenviar ={
+      ...this.state.aprendiz,//los ... permite copiar o modificar datos sin afectar los originales
+      iduser: Number(this.state.aprendiz.iduser)
+    };
+    //Para convertir el ID a número y no permita ingreso de string o cadena final
+    this.aprendizService.save(aprendizAenviar).then(data=>{ 
       this.setState({
         visible:false
       });
      //console.log()
-    })
-      //Llamar al toast
+     // //Llamar al toast
       if (this.Toast.current) {
-        this.Toast.current.show({
-          severity:"success", summary:"Atención", detail:"Se guardo el registro correctamente"
+          this.Toast.current.show({
+            severity:"success", summary:"Atención", detail:"Se guardo el registro correctamente"
         })
       }
       /*this.Toast.current.show({severity:"success", summary:"Atención", detail:"Se guardo el registro correctamente"})*/
+      //Recarga la lista para ver el nuevo usuario
+      this.aprendizService.getAll().then(data => this.setState({aprendices:data}));
+      //captura el error si falla
+    }).catch (error =>{
+      console.error("Error al guardar: ", error);
+      //Avisar si fallo
+      if(this.Toast.current){
+        this.Toast.current.show({
+          severity: "error",
+          summary: "Error",
+          detail: "El servidor rechazo los datos"
+        })
+      }
+    }
+    )
+      
     }
 
     render(){
