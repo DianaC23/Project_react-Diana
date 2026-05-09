@@ -8,6 +8,9 @@ export class AprendizService{
     }
     //Logica para el botón
     save(aprendiz){
-        return axios.post(this.baseUrl + "/nuevo", aprendiz).then(res=>res.data);
+        //Si iduser tiene valor, intenta editar. Si esta vacio, crea un nuevo
+        let ruta = (aprendiz.iduser) ? "/modificar" : "/nuevo";
+        //Sumar la barra
+        return axios.post(this.baseUrl + ruta, aprendiz).then(res=>res.data);
     }
 }
