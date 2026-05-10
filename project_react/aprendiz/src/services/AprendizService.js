@@ -3,14 +3,18 @@ import axios from 'axios';
 //Crea la conexión con el backend
 export class AprendizService{
     baseUrl="http://localhost:8080/aprendiz";
+    //Actualizar/editar
     getAll(){
         return axios.get(this.baseUrl + "/mostrar").then(res=>res.data);
     }
     //Logica para el botón
+    //Guardar
     save(aprendiz){
-        //Si iduser tiene valor, intenta editar. Si esta vacio, crea un nuevo
-        let ruta = (aprendiz.iduser) ? "/modificar" : "/nuevo";
         //Sumar la barra
-        return axios.post(this.baseUrl + ruta, aprendiz).then(res=>res.data);
+        return axios.post(this.baseUrl +"/nuevo", aprendiz).then(res=>res.data);
+    }
+    //Eliminar
+    delete(iduser){
+        return axios.post(this.baseUrl + "/delete/" + iduser).then(res=>res.data);
     }
 }

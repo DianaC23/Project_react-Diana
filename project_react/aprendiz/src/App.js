@@ -3,7 +3,7 @@ import React, { Component} from 'react';
 
 import './App.css';
 //styled mode
-import "primereact/resources/themes/lara-light-cyan/theme.css";
+import "primereact/resources/themes/md-dark-indigo/theme.css";
 //Importación de iconos
 import 'primeicons/primeicons.css';
 import { AprendizService } from './services/AprendizService.js';
@@ -38,14 +38,14 @@ export default class App extends Component {
     this.state={
       visible: false,
       aprendiz:{
-      iduser: "",
-      nomuser: "",
-      apellido: "",
-      email: "",
+      iduser: null,
+      nomuser: null,
+      apellido: null,
+      email: null,
       },
-    aprendices:[],//Guardar los datos
     //MENU BAR: lista que va a servir para crear el menú.
-    aprendizSeleccionado: null//aqui se guarda el aprendiz seleccioando en editar
+    //aqui se guarda el aprendiz seleccioando en editar
+    aprendizSeleccionado: null
     };
     this.items=[
       {//Esto crea la lista, se usa para crear el menú bar
@@ -57,119 +57,67 @@ export default class App extends Component {
       {
         label:"Editar",
         icon:"pi pi fw pi-user-edit",
-        command: ()=> {this.showEditDialog()}
+        command: ()=> {this.showEditDialog()}//this.showEditDialog():Cuando el usuario haga clic en ese botón activa la función showEditdialog
       },
       {
         label:"Eliminar",
         icon:"pi pi fw pi-user-minus",
-        command: ()=> {alert('Deleted')}
+        command: ()=> {this.delete()}//this.showDeletedDialog():Cuando el usuario haga clic en ese botón activa la función showDeleteddialog
       }
     ];
-    //Referencia a react
-    this.Toast = React.createRef();
+
     this.aprendizService= new AprendizService();//Se crea el servicio para traer datos del Back-end
     this.save=this.save.bind(this);
-    this.ShowSaveDialog = this.ShowSaveDialog.bind(this);
-    this.showEditDialog = this.showEditDialog.bind(this);// Pasa los datos de la tabla formulario
-  }
-  //Se ejecuta cuando la pantalla ya cargo
-  componentDidMount(){
-    //Trae la lista de los aprendices get
-    //then entonces guarda los datos
-    this.aprendizService.getAll().then(data => this.setState({aprendices: data}))
-    
-    }
-//Guardar
-    ShowSaveDialog(){
-      this.setState(
-        {
-          visible:true,
-          aprendiz:{
-            iduser: "",
-            nomuser: "",
-            apellido: "",
-            email: "",
-          },
-        }
-      )
-    }
-      //Mostrar la información en pantalla
-  //Modificaciones en el DataTable con panel
-  //Tabla que recibe los datos guardados
-  //Column muestra id y el que sigue muestra nombre,etc.
-
-  //save metodo para guardar inicio
-  save(){
-    //Para convertir el ID a número y no permita ingreso de string o cadena inicio
-    const aprendizAenviar ={
-      ...this.state.aprendiz,//los ... permite copiar o modificar datos sin afectar los originales
-      iduser: Number(this.state.aprendiz.iduser)//Solo recibe números
-    };
-    //Para convertir el ID a número y no permita ingreso de string o cadena final
-    this.aprendizService.save(aprendizAenviar).then(data=>{ 
-      this.setState({
-        visible:false,
-        aprendizSeleccionado: null//Limpia la selección
-      });
-     //console.log()
-     // //Llamar al toast
-      if (this.Toast.current) {
-          this.Toast.current.show({
-            severity:"success", summary:"Atención", detail:"Se guardo el registro correctamente"
-        })
-      }
-      
-      //Recarga la lista para ver el nuevo usuario
-      this.aprendizService.getAll().then(data => this.setState({aprendices:data}));
-      //captura el error si falla
-    }).catch (error =>{
-      console.error("Error al guardar: ", error);
-      //Avisar si fallo
-      if(this.Toast.current){
-        this.Toast.current.show({
-          severity: "error",
-          summary: "Error",
-          detail: "El servidor rechazo los datos"
-        })
-      }
-    }
-    )
-      
-    }
-    //save metodo de guardar final.
-    //Edit inicio
-    //Editar
-    showEditDialog(){
-      //este función if es para asegurarse de que tenga algo en aprendizSeleccionado
-      if(this.state.aprendizSeleccionado && this.state.aprendizSeleccionado.iduser)
-        this.setState({
-      visible:true,
-      aprendiz: Object.assign({}, this.state.aprendizSeleccionado)
-    });
-    else {
-      //Si no tiene un usuario seleccionado, avisa al usuario
-      if (this.Toast.current){//Toast: es un mensaje o alerta que salta en pantalla
-        this.Toast.current.show({
-          severity:"error",//Define la severidad
-          summary:"Atención",//Titulo del mensaje
-          detail:"Debe selecccionar un usuario"//mensaje descriptivo
-        });
-        
-      }
-    }
-    }
-    //Edit final
-    //Delte inicio
-    //Delete final
-    render(){
     this.footer=(
         <div>
           <Button label="Guardar" icon="pi pi-check" onClick={this.save}/>
         </div>
       )
+    this.Toast = React.createRef();//Referencia a react
+  }
+  
+  //Se ejecuta cuando la pantalla ya cargo
+  componentDidMount(){
+    //Trae la lista de los aprendices get
+    //then entonces guarda los datos
+    this.aprendizService.getAll().then(data => this.setState({aprendices: data}))
+    }
+//Mostrar la información en pantalla
+  //Modificaciones en el DataTable con panel
+  //Tabla que recibe los datos guardados
+  //Column muestra id y el que sigue muestra nombre,etc.
+  //save metodo guardar inicio
+    save(){
+    this.aprendizService.save(this.state.aprendiz).then(data=>{
+      this.setState(
+        {
+          visible:true,
+          aprendiz:{
+            iduser: null,
+            nomuser: null,
+            apellido: null,
+            email: null
+          }
+        })
+        this.Toast.current.show({severity:"success", summary:"Atención!", detail: "Se guardo el registro correctamente"});
+        this.aprendizService.getAll().then(data=> this.setState({aprendices: data}))
+    })
+      
+    }
+    //save metodo de guardar final.
+//Metodo para borrar inicio
+    delete(){
+      //Ventana de confirmación,es una buena practica y por seguridad
+      if(window.confirm("¿Desea eliminar el registro?")){
+        this.aprendizService.delete(this.state.aprendizSeleccionado.iduser).then(data=>{
+           this.Toast.current.show({severity:"success", summary:"Atención!", detail: "Se borro el registro correctamente"});
+        this.aprendizService.getAll().then(data=> this.setState({aprendices: data}))
+        })
+      }
+    }
+//Metodo para borrar final
+    render(){
       //Llamar al toast
-      if (!this.Toast) {this.Toast = React.createRef();}
-     /* this.Toast=React.createRef();*/
     return(
       //Contenedor del menubar es el div
       //br es un salto de lineas
@@ -183,15 +131,12 @@ export default class App extends Component {
       <div style={{width:'70%', margin: '30px auto:0px'}}>
           <Menubar model={this.items}/>
           <br/>
-        <Panel header= "Tabla Aprendices" style={{width:'70%', margin: '30px auto 0px'}}>
-          <DataTable value={this.state.aprendices}
+        <Panel header= "Gestión de Aprendices" style={{width:'70%', margin: '30px auto 0px'}}>
+          <DataTable value={this.state.aprendices} paginator rows={5} rowsPerPageOptions={[5, 10, 25, 50]}
             selectionMode= "single" 
             selection={this.state.aprendizSeleccionado}
             onSelectionChange={e =>this.setState({aprendizSeleccionado:e.value})}
-            dataKey="iduser"
-            metaKeySelection = {false}
-          >
-            
+            dataKey="iduser">
             <Column field="iduser" header="ID"></Column> 
             <Column field="nomuser" header="Nombres"></Column>
             <Column field="apellido" header="Apellido"></Column>
@@ -254,10 +199,39 @@ export default class App extends Component {
           />
           <label htmlFor="apellido">Apellidos</label>
         </div>
-        </FloatLabel><br/>
+        </FloatLabel><br/> 
       </Dialog>
       <Toast ref={this.Toast}/>
-      </div>
-    )
-  } 
+     </div>
+    );}
+    //Guardar
+    ShowSaveDialog(){
+      this.setState(
+        {
+          visible:true,
+          aprendiz:{
+            iduser: null,
+            nomuser: null,
+            apellido: null,
+            email: null,
+          },
+        }
+      )
+    }
+    //Edit inicio
+    //Editar
+    showEditDialog(){
+      this.setState(
+        {
+          visible:true,
+          aprendiz:{
+            iduser: this.state.aprendizSeleccionado.iduser,//Lo seleccionado lo tome y permita editarlo
+            nomuser: this.state.aprendizSeleccionado.nomuser,
+            apellido: this.state.aprendizSeleccionado.apellido,
+            email: this.state.aprendizSeleccionado.email,
+          },
+        }
+      )
+    }
+    //Edit final 
 }
